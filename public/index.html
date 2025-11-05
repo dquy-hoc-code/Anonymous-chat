@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Chat Ẩn Danh</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      color: #333;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      height: 90vh;
+      max-height: 800px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 350px;
+      background: #f0f2f5;
+      border-right: 1px solid #e4e6eb;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background: white;
+      border-bottom: 1px solid #e4e6eb;
+    }
+
+    .sidebar-header h1 {
+      font-size: 24px;
+      color: #1877f2;
+      margin-bottom: 15px;
+    }
+
+    .auth-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .auth-input {
+      padding: 10px;
+      border: 1px solid #dddfe2;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .auth-input:focus {
+      outline: none;
+      border-color: #1877f2;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #1877f2;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #166fe5;
+    }
+
+    .btn-secondary {
+      background: #42b72a;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #36a420;
+    }
+
+    .btn-danger {
+      background: #e41e3f;
+      color: white;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+
+    .btn-danger:hover {
+      background: #c41e3a;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .auth-status {
+      font-size: 12px;
+      color: #65676b;
+      margin-top: 8px;
+    }
+
+    .room-section {
+      padding: 15px;
+      background: white;
+      border-bottom: 1px solid #e4e6eb;
+    }
+
+    .room-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .room-input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #dddfe2;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .room-input:focus {
+      outline: none;
+      border-color: #1877f2;
+    }
+
+    .display-name-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #dddfe2;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .display-name-input:focus {
+      outline: none;
+      border-color: #1877f2;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f0f2f5;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: white;
+      padding: 15px 20px;
+      border-bottom: 1px solid #e4e6eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #42b72a;
+      box-shadow: 0 0 0 2px white;
+    }
+
+    .status-indicator.offline {
+      background: #e41e3f;
+    }
+
+    .chat-header h3 {
+      font-size: 18px;
+      color: #050505;
+    }
+
+    .btn-leave-room-header {
+      background: #e41e3f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-leave-room-header:hover {
+      background: #c41e3a;
+      transform: scale(1.05);
+    }
+
+    .btn-leave-room-header:active {
+      transform: scale(0.95);
+    }
+
+    .leave-icon {
+      font-size: 16px;
+    }
+
+    .leave-text {
+      font-size: 14px;
+    }
+
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f0f2f5;
+    }
+
+    .messages-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .messages-container::-webkit-scrollbar-thumb {
+      background: #bcc0c4;
+      border-radius: 3px;
+    }
+
+    .message-item {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-item.own {
+      align-items: flex-end;
+    }
+
+    .message-item.system {
+      align-items: center;
+    }
+
+    .message-bubble {
+      max-width: 70%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      word-wrap: break-word;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .message-item.own .message-bubble {
+      background: #1877f2;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-item:not(.own):not(.system) .message-bubble {
+      background: white;
+      color: #050505;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-item.system .message-bubble {
+      background: #e4e6eb;
+      color: #65676b;
+      font-size: 12px;
+      padding: 6px 12px;
+      font-style: italic;
+    }
+
+    .message-name {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #65676b;
+      padding: 0 4px;
+    }
+
+    .message-item.own .message-name {
+      text-align: right;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .message-text {
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .message-image {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 4px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .message-image:hover {
+      transform: scale(1.02);
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #65676b;
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .message-item.own .message-time {
+      text-align: right;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .input-area {
+      background: white;
+      padding: 10px 15px;
+      border-top: 1px solid #e4e6eb;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 100;
+    }
+
+    .image-preview {
+      position: relative;
+      margin-bottom: 10px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .image-preview img {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 12px;
+      width: auto;
+      height: auto;
+    }
+
+    #image-preview-container {
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .image-preview-remove {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #e41e3f;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .input-container {
+      display: flex;
+      align-items: center;
+      background: #f0f2f5;
+      border-radius: 20px;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .input-container input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      outline: none;
+      color: #050505;
+    }
+
+    .input-container input::placeholder {
+      color: #8a8d91;
+    }
+
+    .emoji-btn, .image-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      padding: 4px 8px;
+      border-radius: 50%;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-btn:hover, .image-btn:hover {
+      background: #e4e6eb;
+    }
+
+    .send-btn {
+      background: #1877f2;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background 0.2s;
+    }
+
+    .send-btn:hover {
+      background: #166fe5;
+    }
+
+    .send-btn:disabled {
+      background: #bcc0c4;
+      cursor: not-allowed;
+    }
+
+    .emoji-picker {
+      position: absolute;
+      bottom: 60px;
+      right: 15px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      padding: 12px;
+      display: none;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      max-width: 300px;
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 1000;
+      transform: translateY(0);
+    }
+
+    .emoji-picker.show {
+      display: grid;
+    }
+
+    .emoji-item {
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: background 0.2s;
+      text-align: center;
+    }
+
+    .emoji-item:hover {
+      background: #f0f2f5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 0;
+        overflow: hidden;
+        /* Safe area for iPhone notch */
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+
+      .app-container {
+        height: 100vh;
+        height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        max-height: 100vh;
+        border-radius: 0;
+        flex-direction: column;
+        position: fixed;
+        top: env(safe-area-inset-top);
+        left: env(safe-area-inset-left);
+        right: env(safe-area-inset-right);
+        bottom: env(safe-area-inset-bottom);
+        width: 100%;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-height: 50vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+      }
+
+      .sidebar-header {
+        padding: 15px;
+      }
+
+      .sidebar-header h1 {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+
+      .room-section {
+        padding: 12px;
+      }
+
+      .chat-container {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chat-header {
+        padding: 12px 15px;
+        flex-shrink: 0;
+      }
+
+      .chat-header h3 {
+        font-size: 16px;
+      }
+
+      .btn-leave-room-header {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .leave-icon {
+        font-size: 14px;
+      }
+
+      .leave-text {
+        font-size: 12px;
+      }
+
+      /* Hide text on very small screens, show only icon */
+      @media (max-width: 360px) {
+        .leave-text {
+          display: none;
+        }
+        .btn-leave-room-header {
+          padding: 8px;
+          min-width: 40px;
+        }
+      }
+
+      .messages-container {
+        flex: 1;
+        min-height: 0;
+        padding: 15px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .message-bubble {
+        max-width: 85%;
+      }
+
+      .input-area {
+        padding: 8px 12px;
+        flex-shrink: 0;
+        position: relative;
+      }
+
+      .input-container {
+        padding: 6px 10px;
+      }
+
+      .input-container input {
+        font-size: 14px;
+      }
+
+      .emoji-picker {
+        max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        max-height: 200px;
+        grid-template-columns: repeat(7, 1fr);
+        bottom: 55px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        margin-left: env(safe-area-inset-left);
+        margin-right: env(safe-area-inset-right);
+      }
+
+      .image-preview img {
+        max-width: 150px;
+        max-height: 150px;
+      }
+
+      .image-preview-container {
+        max-width: 100%;
+        overflow: hidden;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn-group .btn {
+        width: 100%;
+      }
+
+      .auth-section {
+        gap: 8px;
+      }
+    }
+
+    /* Hide sidebar on mobile when chat is open */
+    .chat-active .sidebar {
+      display: none;
+    }
+
+    .chat-active .chat-container {
+      width: 100%;
+    }
+
+    .back-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 5px;
+      margin-right: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .back-btn {
+        display: block;
+      }
+    }
+
+    .image-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      cursor: pointer;
+    }
+
+    .image-modal.show {
+      display: flex;
+    }
+
+    .image-modal img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1>💬 Chat Ẩn Danh</h1>
+        <div class="auth-section">
+          <input type="text" id="auth-username" class="auth-input" placeholder="Tên tài khoản">
+          <input type="password" id="auth-password" class="auth-input" placeholder="Mật khẩu">
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-login">Đăng nhập</button>
+            <button class="btn btn-secondary" id="btn-register">Đăng ký</button>
+          </div>
+          <button class="btn btn-danger" id="btn-anon" style="width: 100%; margin-top: 8px;">Tiếp tục ẩn danh</button>
+          <div class="auth-status" id="auth-status"></div>
+          <button class="btn btn-danger" id="btn-logout" style="display:none; width: 100%; margin-top: 8px;">Đăng xuất</button>
+        </div>
+      </div>
+
+      <div class="room-section">
+        <input type="text" id="display-name" class="display-name-input" placeholder="Tên hiển thị (để trống = ngẫu nhiên)">
+        <div class="room-input-group">
+          <input type="text" id="room" class="room-input" placeholder="Nhập tên phòng">
+          <button class="btn btn-primary" id="join">Vào</button>
+        </div>
+        <button class="btn btn-danger" id="btn-leave-room" style="display:none; width: 100%;">Rời phòng</button>
+      </div>
+    </div>
+
+    <div class="chat-container" id="chat-container" style="display:none;">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <button class="back-btn" id="back-btn">←</button>
+          <span class="status-indicator" id="status-indicator"></span>
+          <h3 id="roomName">Phòng chat</h3>
+        </div>
+        <button class="btn-leave-room-header" id="btn-leave-room-header" title="Rời phòng">
+          <span class="leave-icon">🚪</span>
+          <span class="leave-text">Rời phòng</span>
+        </button>
+      </div>
+
+      <div class="messages-container" id="messages"></div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <div id="image-preview-container"></div>
+          <div class="input-container">
+            <button class="emoji-btn" id="emoji-btn">😊</button>
+            <input type="text" id="input" autocomplete="off" placeholder="Nhập tin nhắn...">
+            <input type="file" id="image-input" accept="image/*" style="display:none;">
+            <button class="image-btn" id="image-btn" title="Gửi ảnh">📷</button>
+            <button class="send-btn" id="send-btn" type="submit">➤</button>
+          </div>
+          <div class="emoji-picker" id="emoji-picker"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-modal" id="image-modal">
+    <img id="modal-image" src="" alt="">
+  </div>
+
+<script>
+  // API base URL - auto detect
+  const API_BASE = (() => {
+    const path = window.location.pathname;
+    if (path.includes('/public/')) {
+      return '../api';
+    }
+    return 'api';
+  })();
+  
+  // State
+  let currentRoom = '';
+  let displayName = randomName();
+  let account = null;
+  let lastMessageId = 0;
+  let pollingInterval = null;
+  let isPolling = false;
+  let selectedImage = null;
+  let isOwnMessage = false;
+
+  // Elements
+  const authUsername = document.getElementById('auth-username');
+  const authPassword = document.getElementById('auth-password');
+  const btnRegister = document.getElementById('btn-register');
+  const btnLogin = document.getElementById('btn-login');
+  const btnAnon = document.getElementById('btn-anon');
+  const btnLogout = document.getElementById('btn-logout');
+  const authStatus = document.getElementById('auth-status');
+  const statusIndicator = document.getElementById('status-indicator');
+
+  const displayNameInput = document.getElementById('display-name');
+  const joinBtn = document.getElementById('join');
+  const leaveRoomBtn = document.getElementById('btn-leave-room');
+  const leaveRoomHeaderBtn = document.getElementById('btn-leave-room-header');
+  const roomInput = document.getElementById('room');
+  const chatContainer = document.getElementById('chat-container');
+  const sidebar = document.getElementById('sidebar');
+  const messages = document.getElementById('messages');
+  const roomName = document.getElementById('roomName');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send-btn');
+  const emojiBtn = document.getElementById('emoji-btn');
+  const imageBtn = document.getElementById('image-btn');
+  const imageInput = document.getElementById('image-input');
+  const imagePreviewContainer = document.getElementById('image-preview-container');
+  const emojiPicker = document.getElementById('emoji-picker');
+  const backBtn = document.getElementById('back-btn');
+  const imageModal = document.getElementById('image-modal');
+  const modalImage = document.getElementById('modal-image');
+
+  // Emoji list
+  const emojis = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻', '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾'];
+
+  // Initialize emoji picker
+  emojis.forEach(emoji => {
+    const emojiItem = document.createElement('div');
+    emojiItem.className = 'emoji-item';
+    emojiItem.textContent = emoji;
+    emojiItem.onclick = () => {
+      input.value += emoji;
+      input.focus();
+      emojiPicker.classList.remove('show');
+    };
+    emojiPicker.appendChild(emojiItem);
+  });
+
+  // Helper functions
+  function randomName() {
+    return 'Anon' + Math.floor(Math.random() * 10000);
+  }
+
+  function setStatus(text) {
+    authStatus.textContent = text || '';
+  }
+
+  function escapeHtml(s) {
+    if (!s && s !== '') return '';
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": "&#39;"
+    }[c]));
+  }
+
+  async function apiCall(endpoint, options = {}) {
+    try {
+      const response = await fetch(`${API_BASE}/${endpoint}`, {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...options.headers
+        },
+        ...options
+      });
+      
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(error.error || 'Request failed');
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('API Error:', error);
+      throw error;
+    }
+  }
+
+  // Convert image to base64 with compression
+  function convertImageToBase64(file) {
+    return new Promise((resolve, reject) => {
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        reject(new Error('File quá lớn (tối đa 5MB)'));
+        return;
+      }
+
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        const img = new Image();
+        
+        img.onload = () => {
+          // Create canvas for compression
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          // Calculate new dimensions (max 1200px width/height to reduce size)
+          let width = img.width;
+          let height = img.height;
+          const maxDimension = 1200;
+          
+          if (width > maxDimension || height > maxDimension) {
+            if (width > height) {
+              height = (height * maxDimension) / width;
+              width = maxDimension;
+            } else {
+              width = (width * maxDimension) / height;
+              height = maxDimension;
+            }
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          // Draw and compress
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Determine quality based on file type
+          let quality = 0.85; // Default quality
+          let mimeType = 'image/jpeg';
+          
+          if (file.type === 'image/png') {
+            mimeType = 'image/png';
+            quality = 0.9;
+          } else if (file.type === 'image/webp') {
+            mimeType = 'image/webp';
+            quality = 0.85;
+          }
+          
+          // Convert to base64
+          const base64 = canvas.toDataURL(mimeType, quality);
+          
+          console.log('Image converted to base64. Original size:', (file.size / 1024).toFixed(2), 'KB');
+          console.log('Base64 size:', (base64.length / 1024).toFixed(2), 'KB');
+          
+          resolve(base64);
+        };
+        
+        img.onerror = () => {
+          reject(new Error('Không thể đọc file ảnh'));
+        };
+        
+        img.src = e.target.result;
+      };
+      
+      reader.onerror = () => {
+        reject(new Error('Lỗi đọc file'));
+      };
+      
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Message functions
+  function appendMessage(msg) {
+    const msgId = msg.id || msg.time;
+    if (msgId) {
+      const existing = messages.querySelector(`[data-msg-id="${msgId}"]`);
+      if (existing) return;
+    }
+    
+    const item = document.createElement('div');
+    item.className = 'message-item';
+    if (msgId) item.setAttribute('data-msg-id', msgId);
+    
+    const isSystem = msg.name === 'System' || msg.displayName === 'System';
+    const isOwn = isOwnMessage || (msg.displayName === displayName);
+    
+    if (isSystem) {
+      item.classList.add('system');
+    } else if (isOwn) {
+      item.classList.add('own');
+    }
+    
+    const time = msg.time ? new Date(msg.time).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    
+    if (!isSystem) {
+      const nameDiv = document.createElement('div');
+      nameDiv.className = 'message-name';
+      nameDiv.textContent = msg.displayName || msg.name || '...';
+      bubble.appendChild(nameDiv);
+    }
+    
+    if (msg.image) {
+      const img = document.createElement('img');
+      // Check if it's base64 data URI or URL
+      const imageSrc = msg.image.startsWith('data:image/') ? msg.image : msg.image;
+      
+      img.src = imageSrc;
+      img.className = 'message-image';
+      img.alt = 'Image';
+      img.onclick = () => showImageModal(imageSrc);
+      img.loading = 'lazy'; // Lazy load for performance
+      
+      img.onerror = () => {
+        console.error('Failed to load image');
+        img.style.display = 'none';
+      };
+      
+      bubble.appendChild(img);
+    }
+    
+    if (msg.text) {
+      const textDiv = document.createElement('div');
+      textDiv.className = 'message-text';
+      textDiv.innerHTML = escapeHtml(msg.text).replace(/\n/g, '<br>');
+      bubble.appendChild(textDiv);
+    }
+    
+    if (time) {
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'message-time';
+      timeDiv.textContent = time;
+      bubble.appendChild(timeDiv);
+    }
+    
+    item.appendChild(bubble);
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    
+    if (msg.id) {
+      const msgIdNum = parseInt(msg.id);
+      if (msgIdNum > lastMessageId) {
+        lastMessageId = msgIdNum;
+      }
+    }
+    
+    isOwnMessage = false;
+  }
+
+  window.showImageModal = (imageUrl) => {
+    modalImage.src = imageUrl;
+    imageModal.classList.add('show');
+  };
+
+  imageModal.onclick = () => {
+    imageModal.classList.remove('show');
+  };
+
+  async function loadMessages(room = null) {
+    try {
+      const url = room 
+        ? `${API_BASE}/messages.php?room=${encodeURIComponent(room)}&lastId=${lastMessageId}`
+        : `${API_BASE}/messages.php?lastId=${lastMessageId}`;
+      
+      const response = await fetch(url, {
+        credentials: 'include'
+      });
+      
+      if (!response.ok) return;
+      
+      const msgs = await response.json();
+      if (Array.isArray(msgs)) {
+        msgs.forEach(msg => {
+          appendMessage({
+            id: msg.id,
+            name: msg.displayName || msg.name,
+            text: msg.text,
+            image: msg.image,
+            time: msg.time,
+            ownerUsername: msg.ownerUsername
+          });
+        });
+      }
+      
+      statusIndicator.classList.remove('offline');
+    } catch (error) {
+      statusIndicator.classList.add('offline');
+      console.error('Load messages error:', error);
+    }
+  }
+
+  async function sendMessage(text, room, name, imageUrl = null) {
+    try {
+      const result = await apiCall('messages.php', {
+        method: 'POST',
+        body: JSON.stringify({
+          room: room || null,
+          name: name,
+          text: text || null,
+          image: imageUrl
+        })
+      });
+      
+      isOwnMessage = true;
+      appendMessage({
+        id: result.id,
+        name: result.displayName || name,
+        text: result.text || text,
+        image: result.image || imageUrl,
+        time: result.time,
+        ownerUsername: result.ownerUsername
+      });
+      
+      return result;
+    } catch (error) {
+      setStatus('Lỗi gửi tin nhắn: ' + error.message);
+      throw error;
+    }
+  }
+
+  function startPolling() {
+    if (isPolling) return;
+    isPolling = true;
+    
+    pollingInterval = setInterval(() => {
+      if (currentRoom) {
+        loadMessages(currentRoom);
+      }
+    }, 1000);
+  }
+
+  function stopPolling() {
+    if (pollingInterval) {
+      clearInterval(pollingInterval);
+      pollingInterval = null;
+    }
+    isPolling = false;
+  }
+
+  // Auth functions
+  async function loadSession() {
+    try {
+      const result = await apiCall('auth.php?action=me');
+      if (result && result.user) {
+        account = result.user;
+        setStatus('Đã đăng nhập: ' + account.username);
+        btnLogout.style.display = 'block';
+      } else {
+        setStatus('Chưa đăng nhập');
+        btnLogout.style.display = 'none';
+      }
+    } catch (error) {
+      setStatus('Chưa đăng nhập');
+      btnLogout.style.display = 'none';
+    }
+  }
+
+  btnRegister.onclick = async () => {
+    const username = authUsername.value.trim();
+    const password = authPassword.value;
+    if (!username || !password) {
+      setStatus('Nhập username + password');
+      return;
+    }
+
+    try {
+      btnRegister.disabled = true;
+      const result = await apiCall('auth.php', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'register',
+          username: username,
+          password: password
+        })
+      });
+
+      account = result.user;
+      setStatus('Đăng ký thành công: ' + account.username);
+      btnLogout.style.display = 'block';
+      authUsername.value = '';
+      authPassword.value = '';
+    } catch (error) {
+      setStatus('Lỗi: ' + error.message);
+    } finally {
+      btnRegister.disabled = false;
+    }
+  };
+
+  btnLogin.onclick = async () => {
+    const username = authUsername.value.trim();
+    const password = authPassword.value;
+    if (!username || !password) {
+      setStatus('Nhập username + password');
+      return;
+    }
+
+    try {
+      btnLogin.disabled = true;
+      const result = await apiCall('auth.php', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'login',
+          username: username,
+          password: password
+        })
+      });
+
+      account = result.user;
+      setStatus('Đăng nhập: ' + account.username);
+      btnLogout.style.display = 'block';
+      authUsername.value = '';
+      authPassword.value = '';
+    } catch (error) {
+      setStatus('Lỗi: ' + error.message);
+    } finally {
+      btnLogin.disabled = false;
+    }
+  };
+
+  btnLogout.onclick = async () => {
+    try {
+      await apiCall('auth.php', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'logout' })
+      });
+      
+      account = null;
+      setStatus('Đã đăng xuất');
+      btnLogout.style.display = 'none';
+    } catch (error) {
+      setStatus('Lỗi đăng xuất: ' + error.message);
+    }
+  };
+
+  btnAnon.onclick = () => {
+    account = null;
+    setStatus('Tiếp tục ẩn danh');
+    btnLogout.style.display = 'none';
+    displayName = randomName();
+    displayNameInput.value = displayName;
+  };
+
+  // Room functions
+  async function addSystemMessage(text) {
+    try {
+      await sendMessage(text, currentRoom, 'System');
+    } catch (error) {
+      console.error('System message error:', error);
+    }
+  }
+
+  joinBtn.onclick = async () => {
+    const room = roomInput.value.trim();
+    if (!room) {
+      setStatus('Nhập tên phòng');
+      return;
+    }
+
+    currentRoom = room;
+    displayName = displayNameInput.value.trim() || displayName || randomName();
+    if (!displayNameInput.value.trim()) {
+      displayNameInput.value = displayName;
+    }
+
+    roomName.textContent = currentRoom;
+    chatContainer.style.display = 'flex';
+    leaveRoomBtn.style.display = 'block';
+    if (leaveRoomHeaderBtn) {
+      leaveRoomHeaderBtn.style.display = 'flex';
+    }
+    
+    if (window.innerWidth <= 768) {
+      document.body.classList.add('chat-active');
+    }
+
+    messages.innerHTML = '';
+    lastMessageId = 0;
+    
+    await loadMessages(currentRoom);
+    startPolling();
+    await addSystemMessage(`${displayName} đã vào phòng ${currentRoom}`);
+  };
+
+  // Function to handle leaving room (used by both buttons)
+  async function handleLeaveRoom() {
+    stopPolling();
+    
+    if (currentRoom) {
+      try {
+        await addSystemMessage(`${displayName} đã rời phòng`);
+      } catch (e) {}
+    }
+    
+    currentRoom = '';
+    chatContainer.style.display = 'none';
+    leaveRoomBtn.style.display = 'none';
+    if (leaveRoomHeaderBtn) {
+      leaveRoomHeaderBtn.style.display = 'none';
+    }
+    roomInput.value = '';
+    lastMessageId = 0;
+    document.body.classList.remove('chat-active');
+  }
+
+  // Attach leave room handler to both buttons
+  leaveRoomBtn.onclick = handleLeaveRoom;
+  if (leaveRoomHeaderBtn) {
+    leaveRoomHeaderBtn.onclick = handleLeaveRoom;
+    leaveRoomHeaderBtn.style.display = 'none'; // Initially hidden
+  }
+
+  backBtn.onclick = () => {
+    document.body.classList.remove('chat-active');
+  };
+
+  // Send message
+  sendBtn.onclick = async () => {
+    const text = input.value.trim();
+    const image = selectedImage;
+    
+    if (!text && !image) return;
+
+    if (!currentRoom) {
+      setStatus('Vui lòng vào phòng trước');
+      return;
+    }
+
+    try {
+      input.disabled = true;
+      sendBtn.disabled = true;
+      sendBtn.textContent = '⏳';
+      
+      let imageBase64 = null;
+      if (image) {
+        setStatus('Đang xử lý ảnh...');
+        imageBase64 = await convertImageToBase64(image);
+        setStatus('');
+      }
+      
+      await sendMessage(text, currentRoom, displayName, imageBase64);
+      input.value = '';
+      selectedImage = null;
+      imagePreviewContainer.innerHTML = '';
+    } catch (error) {
+      setStatus('Lỗi: ' + error.message);
+      console.error('Send error:', error);
+    } finally {
+      input.disabled = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = '➤';
+      input.focus();
+    }
+  };
+
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendBtn.click();
+    }
+  });
+
+  // Emoji picker
+  emojiBtn.onclick = (e) => {
+    e.stopPropagation();
+    emojiPicker.classList.toggle('show');
+  };
+
+  document.addEventListener('click', (e) => {
+    if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+      emojiPicker.classList.remove('show');
+    }
+  });
+
+  // Image upload
+  imageBtn.onclick = () => {
+    imageInput.click();
+  };
+
+  imageInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        setStatus('Ảnh quá lớn (tối đa 5MB)');
+        return;
+      }
+      
+      selectedImage = file;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        imagePreviewContainer.innerHTML = `
+          <div class="image-preview">
+            <img src="${event.target.result}" alt="Preview">
+            <button class="image-preview-remove" onclick="removeImage()">×</button>
+          </div>
+        `;
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  window.removeImage = () => {
+    selectedImage = null;
+    imagePreviewContainer.innerHTML = '';
+    imageInput.value = '';
+  };
+
+  // Update display name
+  displayNameInput.addEventListener('input', () => {
+    const newName = displayNameInput.value.trim();
+    if (newName) {
+      displayName = newName;
+    }
+  });
+
+  // Initialize
+  loadSession();
+  displayName = randomName();
+  displayNameInput.value = displayName;
+  
+  // Handle mobile viewport when keyboard opens
+  if (window.innerWidth <= 768) {
+    let viewportHeight = window.innerHeight;
+    
+    const handleResize = () => {
+      const currentHeight = window.innerHeight;
+      // If height decreased significantly, keyboard is likely open
+      if (currentHeight < viewportHeight * 0.75) {
+        // Scroll to bottom of messages
+        setTimeout(() => {
+          messages.scrollTop = messages.scrollHeight;
+        }, 100);
+      }
+      viewportHeight = currentHeight;
+    };
+    
+    window.addEventListener('resize', handleResize);
+    
+    // Handle when input is focused (keyboard opens)
+    input.addEventListener('focus', () => {
+      setTimeout(() => {
+        messages.scrollTop = messages.scrollHeight;
+        emojiPicker.classList.remove('show');
+      }, 300);
+    });
+  }
+  
+  window.addEventListener('beforeunload', () => {
+    stopPolling();
+  });
+</script>
+</body>
+</html>
